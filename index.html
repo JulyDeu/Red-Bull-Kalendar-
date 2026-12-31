@@ -360,18 +360,29 @@
 
             <div class="sm:col-span-2 lg:col-span-2">
               <label for="entryFlavor" class="block text-xs font-semibold text-slate-600 mb-1">Příchuť / Edice</label>
-              <select id="entryFlavor" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0b192c]"></select>
+              <input
+                id="entryFlavor"
+                type="text"
+                list="flavorOptions"
+                value="Originál (Energy Drink)"
+                placeholder="Vyber nebo napiš příchuť..."
+                required
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0b192c]"
+              />
+              <datalist id="flavorOptions"></datalist>
             </div>
 
             <div>
               <label for="entryQty" class="block text-xs font-semibold text-slate-600 mb-1">Počet</label>
-              <select id="entryQty" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0b192c]">
-                <option value="0.5">0.5</option>
-                <option value="1" selected>1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-              </select>
+              <input
+                id="entryQty"
+                type="number"
+                step="0.5"
+                min="0.5"
+                value="1"
+                required
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0b192c]"
+              />
             </div>
           </div>
 
@@ -491,6 +502,16 @@
 
     // Helpers
     function getFlavor(flavorId) {
+      if (typeof flavorId === 'string' && flavorId.startsWith('custom:')) {
+        const name = flavorId.slice(7).trim() || 'Vlastní příchuť';
+        return {
+          id: flavorId,
+          name,
+          color: '#7c3aed',
+          badgeBg: '#ede9fe',
+          badgeText: '#5b21b6'
+        };
+      }
       return FLAVORS.find((f) => f.id === flavorId) || FLAVORS[0];
     }
 
@@ -549,12 +570,20 @@
       }
     }
 
-    // Populate flavor select
+    // Populate flavor datalist
     function initFlavorSelect() {
-      const select = document.getElementById('entryFlavor');
-      select.innerHTML = FLAVORS.map(
-        (f) => `<option value="${f.id}">${f.name}</option>`
+      const list = document.getElementById('flavorOptions');
+      list.innerHTML = FLAVORS.map(
+        (f) => `<option value="${f.name}"></option>`
       ).join('');
+    }
+
+    function resolveFlavorId(rawValue) {
+      const clean = String(rawValue || '').trim();
+      if (!clean) return 'original';
+      const exact = FLAVORS.find((f) => f.name.toLowerCase() === clean.toLowerCase());
+      if (exact) return exact.id;
+      return `custom:${clean}`;
     }
 
     // Statistics calculation
@@ -1135,8 +1164,9 @@
       document.getElementById('addEntryForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const person = document.getElementById('entryPerson').value;
-        const flavorId = document.getElementById('entryFlavor').value;
-        const qty = document.getElementById('entryQty').value;
+        const flavorInput = document.getElementById('entryFlavor').value;
+        const flavorId = resolveFlavorId(flavorInput);
+        const qty = Math.max(0.5, Number(document.getElementById('entryQty').value || 1));
         const sizeMl = document.getElementById('entrySize').value;
         addEntry(person, flavorId, qty, sizeMl);
       });
