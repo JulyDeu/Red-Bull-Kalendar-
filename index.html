@@ -26,7 +26,6 @@
       color: #0f172a;
     }
 
-    /* Subtle glass/metallic card polish */
     .rb-card {
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
@@ -38,7 +37,6 @@
       background: linear-gradient(125deg, #071120 0%, #0f2544 55%, #2a0d19 100%);
     }
 
-    /* Custom scrollbar for modals/tables */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -51,7 +49,6 @@
       background: rgba(100, 116, 139, 0.55);
     }
 
-    /* Day cell hover & active states */
     .day-cell {
       transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
@@ -63,10 +60,8 @@
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-rose-600 selection:text-white">
-  <!-- Toast / Message banner (replaces alert/confirm) -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
-  <!-- Top Hero Header -->
   <header class="rb-hero text-white border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
@@ -86,7 +81,6 @@
           </p>
         </div>
 
-        <!-- Quick Data Actions -->
         <div class="flex flex-wrap items-center gap-2.5">
           <button
             id="btnQuickJan2027"
@@ -119,7 +113,6 @@
         </div>
       </div>
 
-      <!-- Primary KPI Strip (Já & Máma at a glance + active filter) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 mt-6">
         <div class="rounded-2xl bg-white/10 border border-white/15 p-4">
           <div class="flex items-center justify-between text-xs text-slate-300 font-medium">
@@ -155,7 +148,6 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-    <!-- Scope Switcher + Legend -->
     <section class="rb-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div class="flex flex-wrap items-center gap-2">
         <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">Pohled statistik:</span>
@@ -185,7 +177,6 @@
       </div>
     </section>
 
-    <!-- Calendar Section -->
     <section class="rb-card rounded-3xl p-4 sm:p-6">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
         <div class="flex items-center gap-2 sm:gap-3">
@@ -211,11 +202,9 @@
           </button>
         </div>
 
-        <!-- Month quick pills -->
         <div id="monthPills" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <!-- Weekday headers (Monday first, Czech standard) -->
       <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
         <div>Po</div>
         <div>Út</div>
@@ -226,13 +215,10 @@
         <div class="text-rose-600">Ne</div>
       </div>
 
-      <!-- Calendar Days Grid -->
       <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2.5"></div>
     </section>
 
-    <!-- Charts & Breakdown Grid -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Monthly Bar Chart & Table (2 cols) -->
       <div class="lg:col-span-2 rb-card rounded-3xl p-5 sm:p-6 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
@@ -244,4 +230,982 @@
               <span class="w-2.5 h-2.5 rounded-sm bg-[#0b192c]"></span> Já
             </span>
             <span class="inline-flex items-center gap-1.5 text-slate-700">
-              <span class="w-2.5 h-2
+              <span class="w-2.5 h-2.5 rounded-sm bg-rose-600"></span> Máma
+            </span>
+          </div>
+        </div>
+
+        <div id="monthlyChart" class="grid grid-cols-12 gap-1.5 sm:gap-2.5 items-end h-48 pt-4 px-1 border-b border-slate-200 pb-2"></div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                <th class="py-2.5 pr-3">Měsíc</th>
+                <th class="py-2.5 px-2 text-right">Já (ks)</th>
+                <th class="py-2.5 px-2 text-right">Máma (ks)</th>
+                <th class="py-2.5 px-2 text-right">Kofein Já</th>
+                <th class="py-2.5 px-2 text-right">Kofein Máma</th>
+                <th class="py-2.5 pl-2 text-right">Spolu mg</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="rb-card rounded-3xl p-5 sm:p-6 flex flex-col">
+        <div class="mb-4">
+          <h3 class="text-lg font-bold text-slate-900">Příchutě v roce 2027</h3>
+          <p id="flavorScopeSubtitle" class="text-xs text-slate-500">Rozložení podle aktivního filtru</p>
+        </div>
+        <div id="flavorBreakdown" class="space-y-3 flex-1 overflow-y-auto max-h-[540px] pr-1"></div>
+      </div>
+    </section>
+
+    <footer class="rb-card rounded-2xl px-5 py-4 text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <p>
+        <strong class="text-slate-700">Orientační kofein:</strong> 250 ml = 80 mg · 355 ml = 114 mg · 473 ml = 151 mg.
+        Referenční denní limit EFSA pro zdravé dospělé je <strong class="text-slate-700">400 mg / den</strong>.
+      </p>
+      <span class="text-slate-400">Uloženo lokálně v prohlížeči (localStorage)</span>
+    </footer>
+  </main>
+
+  <div id="dayModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="rb-hero text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <div class="text-xs uppercase tracking-wider text-slate-300 font-semibold">Záznam dne</div>
+          <h3 id="modalDateTitle" class="text-xl font-extrabold">1. ledna 2027</h3>
+        </div>
+        <button
+          id="closeModalBtn"
+          type="button"
+          aria-label="Zavřít"
+          class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg font-bold transition cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100/80 transition cursor-pointer">
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-3 rounded-full bg-[#0b192c]"></span>
+              <div>
+                <div class="text-sm font-bold text-slate-900">Měla jsem Red Bull</div>
+                <div id="modalMeSummary" class="text-xs text-slate-500">0 ks · 0 mg</div>
+              </div>
+            </div>
+            <input id="toggleMeHad" type="checkbox" class="w-5 h-5 accent-[#0b192c] rounded cursor-pointer" />
+          </label>
+
+          <label class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100/80 transition cursor-pointer">
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-3 rounded-full bg-rose-600"></span>
+              <div>
+                <div class="text-sm font-bold text-slate-900">Máma měla Red Bull</div>
+                <div id="modalMomSummary" class="text-xs text-slate-500">0 ks · 0 mg</div>
+              </div>
+            </div>
+            <input id="toggleMomHad" type="checkbox" class="w-5 h-5 accent-rose-600 rounded cursor-pointer" />
+          </label>
+        </div>
+
+        <form id="addEntryForm" class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-900">Přidat plechovku do dne</h4>
+            <button
+              id="quickOneClickMe"
+              type="button"
+              class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#0b192c] hover:bg-[#13294b] text-white transition cursor-pointer"
+            >
+              + 1× Originál 250 ml (Já)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="entryPerson" class="block text-xs font-semibold text-slate-600 mb-1">Osoba</label>
+              <select id="entryPerson" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0b192c]">
+                <option value="me">Já</option>
+                <option value="mom">Máma</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-2">
+              <label for="entryFlavor" class="block text-xs font-semibold text-slate-600 mb-1">Příchuť / Edice</label>
+              <select id="entryFlavor" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0b192c]"></select>
+            </div>
+
+            <div>
+              <label for="entryQty" class="block text-xs font-semibold text-slate-600 mb-1">Počet</label>
+              <select id="entryQty" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0b192c]">
+                <option value="0.5">0.5</option>
+                <option value="1" selected>1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="customFlavorBox" class="hidden">
+            <label for="customFlavorInput" class="block text-xs font-semibold text-slate-600 mb-1">Název jiné příchuti</label>
+            <input
+              id="customFlavorInput"
+              type="text"
+              placeholder="Napiš název nové příchuti..."
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0b192c]"
+            />
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div class="flex-1">
+              <label for="entrySize" class="block text-xs font-semibold text-slate-600 mb-1">Objem plechovky</label>
+              <select id="entrySize" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0b192c]">
+                <option value="250" selected>250 ml (80 mg kofeinu)</option>
+                <option value="355">355 ml (114 mg kofeinu)</option>
+                <option value="473">473 ml (151 mg kofeinu)</option>
+              </select>
+            </div>
+            <button
+              type="submit"
+              class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition cursor-pointer"
+            >
+              Přidat záznam
+            </button>
+          </div>
+        </form>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-900">Záznamy v tento den</h4>
+            <span id="modalDayTotalCaffeine" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+              Celkem: 0 mg
+            </span>
+          </div>
+          <div id="modalEntriesList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+        <span id="modalEfsaWarning" class="text-xs text-slate-500"></span>
+        <button
+          id="doneModalBtn"
+          type="button"
+          class="px-5 py-2 rounded-xl bg-[#0b192c] hover:bg-[#13294b] text-white text-sm font-semibold transition cursor-pointer"
+        >
+          Hotovo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 space-y-4">
+      <h3 class="text-lg font-bold text-slate-900">Smazat všechna data za rok 2027?</h3>
+      <p class="text-sm text-slate-600">
+        Tato akce trvale smaže všechny záznamy pro tebe i mámu z prohlížeče. Doporučujeme si předtím udělat Export JSON.
+      </p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+          Zrušit
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-semibold text-white cursor-pointer">
+          Ano, smazat vše
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'redbull_tracker_2027_v1';
+    const YEAR = 2027;
+
+    const CAN_SIZES = {
+      250: { ml: 250, mg: 80, label: '250 ml' },
+      355: { ml: 355, mg: 114, label: '355 ml' },
+      473: { ml: 473, mg: 151, label: '473 ml' }
+    };
+
+    const FLAVORS = [
+      { id: 'original', name: 'Originál (Energy Drink)', color: '#1e3a8a', badgeBg: '#dbeafe', badgeText: '#1e3a8a' },
+      { id: 'sugarfree', name: 'Sugarfree / Zero', color: '#0284c7', badgeBg: '#e0f2fe', badgeText: '#0369a1' },
+      { id: 'pistachio_berries', name: 'Pistachio & Berries (Winter Edition)', color: '#15803d', badgeBg: '#dcfce7', badgeText: '#166534' },
+      { id: 'white_peach', name: 'White Peach (Peach Edition)', color: '#f59e0b', badgeBg: '#fef3c7', badgeText: '#92400e' },
+      { id: 'juneberry', name: 'Juneberry (Sea Blue Edition)', color: '#0d9488', badgeBg: '#ccfbf1', badgeText: '#115e59' },
+      { id: 'blueberry', name: 'Blueberry (Blue Edition)', color: '#2563eb', badgeBg: '#dbeafe', badgeText: '#1d4ed8' },
+      { id: 'glacier_arctic_berry', name: 'Glacier / Arctic Berry (Iced Edition)', color: '#38bdf8', badgeBg: '#f0f9ff', badgeText: '#075985' },
+      { id: 'strawberry_apricot', name: 'Strawberry & Apricot (Amber Edition)', color: '#ea580c', badgeBg: '#ffedd5', badgeText: '#9a3412' },
+      { id: 'watermelon', name: 'Watermelon (Red Edition)', color: '#dc2626', badgeBg: '#fee2e2', badgeText: '#991b1b' },
+      { id: 'tropical', name: 'Tropical (Yellow Edition)', color: '#eab308', badgeBg: '#fef9c3', badgeText: '#854d0e' },
+      { id: 'coconut_berry', name: 'Coconut Berry (Coconut Edition)', color: '#64748b', badgeBg: '#f1f5f9', badgeText: '#334155' },
+      { id: 'wild_berries', name: 'Wild Berries (Pink Edition)', color: '#db2777', badgeBg: '#fce7f3', badgeText: '#9d174d' },
+      { id: 'sudachi_lime', name: 'Sudachi Lime (Summer Edition)', color: '#65a30d', badgeBg: '#ecfccb', badgeText: '#3f6212' },
+      { id: 'fuji_apple_ginger', name: 'Fuji Apple & Ginger (Apple Edition)', color: '#b45309', badgeBg: '#fef3c7', badgeText: '#78350f' },
+      { id: 'cherry_sakura', name: 'Cherry Sakura (Spring Edition)', color: '#e11d48', badgeBg: '#ffe4e6', badgeText: '#9f1239' }
+    ];
+
+    const MONTHS_CS = [
+      'Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen',
+      'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec'
+    ];
+
+    const MONTHS_GENITIVE_CS = [
+      'ledna', 'února', 'března', 'dubna', 'května', 'června',
+      'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'
+    ];
+
+    let state = {
+      currentMonth: 0,
+      scope: 'me',
+      selectedDate: null,
+      days: {}
+    };
+
+    function getFlavor(flavorId) {
+      if (typeof flavorId === 'string' && flavorId.startsWith('custom:')) {
+        const name = flavorId.slice(7).trim() || 'Jiná';
+        return {
+          id: flavorId,
+          name,
+          color: '#7c3aed',
+          badgeBg: '#ede9fe',
+          badgeText: '#5b21b6'
+        };
+      }
+      return FLAVORS.find((f) => f.id === flavorId) || FLAVORS[0];
+    }
+
+    function calcCaffeine(entry) {
+      const size = CAN_SIZES[entry.sizeMl] || CAN_SIZES[250];
+      return Math.round(Number(entry.qty || 0) * size.mg);
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function makeDateKey(year, monthIndex, day) {
+      return `${year}-${pad2(monthIndex + 1)}-${pad2(day)}`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const palette =
+        type === 'error'
+          ? 'bg-rose-700 text-white'
+          : type === 'success'
+            ? 'bg-emerald-700 text-white'
+            : 'bg-[#0b192c] text-white';
+      el.className = `pointer-events-auto rounded-xl px-4 py-3 text-sm font-medium shadow-lg transition transform ${palette}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ days: state.days }));
+      } catch (err) {
+        console.error('Chyba při ukládání do localStorage:', err);
+        showToast('Nepodařilo se uložit data do prohlížeče.', 'error');
+      }
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.days === 'object' && parsed.days !== null) {
+          state.days = parsed.days;
+        }
+      } catch (err) {
+        console.error('Chyba při načítání dat:', err);
+        showToast('Uložená data byla nečitelná, začínám čistě.', 'error');
+      }
+    }
+
+    function initFlavorSelect() {
+      const select = document.getElementById('entryFlavor');
+      select.innerHTML =
+        FLAVORS.map((f) => `<option value="${f.id}">${f.name}</option>`).join('') +
+        '<option value="__other__">Jiná</option>';
+    }
+
+    function toggleCustomFlavorField() {
+      const flavorVal = document.getElementById('entryFlavor').value;
+      const box = document.getElementById('customFlavorBox');
+      const input = document.getElementById('customFlavorInput');
+      const isOther = flavorVal === '__other__';
+      box.classList.toggle('hidden', !isOther);
+      input.required = isOther;
+      if (isOther) {
+        input.focus();
+      }
+    }
+
+    function computeStats(scope = state.scope) {
+      let cans = 0;
+      let caffeine = 0;
+      let meCans = 0;
+      let momCans = 0;
+      let meCaffeine = 0;
+      let momCaffeine = 0;
+      const activeDaysSet = new Set();
+      const flavorCounts = {};
+
+      const monthly = Array.from({ length: 12 }, (_, m) => ({
+        month: m,
+        meCans: 0,
+        momCans: 0,
+        meCaffeine: 0,
+        momCaffeine: 0
+      }));
+
+      Object.entries(state.days).forEach(([dateKey, entries]) => {
+        if (!dateKey.startsWith(`${YEAR}-`) || !Array.isArray(entries)) return;
+        const monthIdx = Number(dateKey.slice(5, 7)) - 1;
+        if (monthIdx < 0 || monthIdx > 11) return;
+
+        let dayMatched = false;
+        entries.forEach((entry) => {
+          const qty = Number(entry.qty || 0);
+          const mg = calcCaffeine(entry);
+          const person = entry.person === 'mom' ? 'mom' : 'me';
+
+          if (person === 'me') {
+            meCans += qty;
+            meCaffeine += mg;
+            monthly[monthIdx].meCans += qty;
+            monthly[monthIdx].meCaffeine += mg;
+          } else {
+            momCans += qty;
+            momCaffeine += mg;
+            monthly[monthIdx].momCans += qty;
+            monthly[monthIdx].momCaffeine += mg;
+          }
+
+          const matchesScope =
+            scope === 'both' ||
+            (scope === 'me' && person === 'me') ||
+            (scope === 'mom' && person === 'mom');
+
+          if (matchesScope && qty > 0) {
+            cans += qty;
+            caffeine += mg;
+            dayMatched = true;
+            const fid = entry.flavorId || 'original';
+            flavorCounts[fid] = (flavorCounts[fid] || 0) + qty;
+          }
+        });
+
+        if (dayMatched) activeDaysSet.add(dateKey);
+      });
+
+      const sortedFlavors = Object.entries(flavorCounts)
+        .map(([id, count]) => ({ flavor: getFlavor(id), count }))
+        .sort((a, b) => b.count - a.count);
+
+      return {
+        cans,
+        caffeine,
+        meCans,
+        momCans,
+        meCaffeine,
+        momCaffeine,
+        activeDays: activeDaysSet.size,
+        monthly,
+        sortedFlavors
+      };
+    }
+
+    function formatQty(val) {
+      return Number.isInteger(val) ? String(val) : val.toFixed(1).replace('.', ',');
+    }
+
+    function renderDashboard() {
+      const stats = computeStats(state.scope);
+
+      document.querySelectorAll('.scope-btn').forEach((btn) => {
+        const isActive = btn.dataset.scope === state.scope;
+        btn.className = `scope-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition cursor-pointer ${
+          isActive
+            ? 'bg-[#0b192c] text-white shadow-sm'
+            : 'text-slate-700 hover:bg-white'
+        }`;
+      });
+
+      const scopeLabel =
+        state.scope === 'me' ? 'Já' : state.scope === 'mom' ? 'Máma' : 'Já + Máma';
+      document.getElementById('kpiScopeBadge').textContent = scopeLabel;
+      document.getElementById('kpiCans').textContent = formatQty(stats.cans);
+      document.getElementById('kpiCansSub').textContent =
+        `Já: ${formatQty(stats.meCans)} · Máma: ${formatQty(stats.momCans)} · Spolu: ${formatQty(stats.meCans + stats.momCans)}`;
+
+      document.getElementById('kpiCaffeine').textContent = `${stats.caffeine.toLocaleString('cs-CZ')} mg`;
+      document.getElementById('kpiCaffeineSub').textContent =
+        `${(stats.caffeine / 1000).toFixed(2).replace('.', ',')} g kofeinu celkem`;
+
+      document.getElementById('kpiDays').textContent = String(stats.activeDays);
+      document.getElementById('kpiDaysSub').textContent = 'z 365 dní v roce 2027';
+
+      if (stats.sortedFlavors.length > 0) {
+        const top = stats.sortedFlavors[0];
+        document.getElementById('kpiTopFlavor').textContent = top.flavor.name;
+        document.getElementById('kpiTopFlavorSub').textContent = `${formatQty(top.count)} plechovek`;
+      } else {
+        document.getElementById('kpiTopFlavor').textContent = '—';
+        document.getElementById('kpiTopFlavorSub').textContent = 'Zatím žádné záznamy';
+      }
+
+      const chartEl = document.getElementById('monthlyChart');
+      const maxMonthTotal = Math.max(
+        1,
+        ...stats.monthly.map((m) => m.meCans + m.momCans)
+      );
+
+      chartEl.innerHTML = stats.monthly
+        .map((m) => {
+          const meH = (m.meCans / maxMonthTotal) * 100;
+          const momH = (m.momCans / maxMonthTotal) * 100;
+          const total = m.meCans + m.momCans;
+          return `
+            <button
+              type="button"
+              data-month="${m.month}"
+              class="chart-month-btn flex flex-col items-center justify-end h-full group cursor-pointer"
+              title="${MONTHS_CS[m.month]} 2027: Já ${formatQty(m.meCans)}, Máma ${formatQty(m.momCans)}"
+            >
+              <span class="text-[10px] font-semibold text-slate-500 mb-1 opacity-0 group-hover:opacity-100 transition">
+                ${total > 0 ? formatQty(total) : ''}
+              </span>
+              <div class="w-full max-w-[26px] flex flex-col justify-end rounded-t-md overflow-hidden bg-slate-100 h-32">
+                <div class="w-full bg-rose-600 transition-all duration-300" style="height: ${momH}%"></div>
+                <div class="w-full bg-[#0b192c] transition-all duration-300" style="height: ${meH}%"></div>
+              </div>
+              <span class="text-[10px] sm:text-xs font-medium text-slate-600 mt-1.5">${MONTHS_CS[m.month].slice(0, 3)}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      chartEl.querySelectorAll('.chart-month-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.currentMonth = Number(btn.dataset.month);
+          renderCalendar();
+          renderDashboard();
+        });
+      });
+
+      const tbody = document.getElementById('monthlyTableBody');
+      tbody.innerHTML = stats.monthly
+        .map((m) => {
+          const sumMg = m.meCaffeine + m.momCaffeine;
+          const isCurrent = m.month === state.currentMonth;
+          return `
+            <tr class="${isCurrent ? 'bg-slate-50 font-semibold' : ''}">
+              <td class="py-2 pr-3">
+                <button type="button" data-month="${m.month}" class="table-month-btn hover:underline text-left cursor-pointer">
+                  ${MONTHS_CS[m.month]}
+                </button>
+              </td>
+              <td class="py-2 px-2 text-right text-[#0b192c]">${formatQty(m.meCans)}</td>
+              <td class="py-2 px-2 text-right text-rose-600">${formatQty(m.momCans)}</td>
+              <td class="py-2 px-2 text-right text-slate-600">${m.meCaffeine.toLocaleString('cs-CZ')} mg</td>
+              <td class="py-2 px-2 text-right text-slate-600">${m.momCaffeine.toLocaleString('cs-CZ')} mg</td>
+              <td class="py-2 pl-2 text-right font-semibold text-slate-900">${sumMg.toLocaleString('cs-CZ')} mg</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      tbody.querySelectorAll('.table-month-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.currentMonth = Number(btn.dataset.month);
+          renderCalendar();
+          renderDashboard();
+        });
+      });
+
+      const flavorEl = document.getElementById('flavorBreakdown');
+      document.getElementById('flavorScopeSubtitle').textContent = `Filtr: ${scopeLabel}`;
+
+      if (stats.sortedFlavors.length === 0) {
+        flavorEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+            Zatím nejsou žádné záznamy příchutí pro vybraný filtr.
+          </div>
+        `;
+      } else {
+        const maxF = stats.sortedFlavors[0].count || 1;
+        flavorEl.innerHTML = stats.sortedFlavors
+          .map(({ flavor, count }) => {
+            const pct = Math.round((count / maxF) * 100);
+            return `
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs sm:text-sm">
+                  <span class="inline-flex items-center gap-2 font-medium text-slate-800 truncate pr-2">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${flavor.color}"></span>
+                    <span class="truncate">${flavor.name}</span>
+                  </span>
+                  <span class="font-bold text-slate-900 shrink-0">${formatQty(count)} ks</span>
+                </div>
+                <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${flavor.color}"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function renderCalendar() {
+      const m = state.currentMonth;
+      document.getElementById('monthTitle').textContent = `${MONTHS_CS[m]} ${YEAR}`;
+
+      const pillsEl = document.getElementById('monthPills');
+      pillsEl.innerHTML = MONTHS_CS.map((name, idx) => {
+        const active = idx === m;
+        return `
+          <button
+            type="button"
+            data-month="${idx}"
+            class="month-pill px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              active ? 'bg-[#0b192c] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }"
+          >
+            ${name.slice(0, 3)}
+          </button>
+        `;
+      }).join('');
+
+      pillsEl.querySelectorAll('.month-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.currentMonth = Number(btn.dataset.month);
+          renderCalendar();
+          renderDashboard();
+        });
+      });
+
+      const firstDay = new Date(YEAR, m, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(YEAR, m + 1, 0).getDate();
+
+      let monthMeCans = 0;
+      let monthMomCans = 0;
+      let monthMg = 0;
+
+      const grid = document.getElementById('calendarGrid');
+      const cells = [];
+
+      for (let i = 0; i < startOffset; i++) {
+        cells.push('<div class="min-h-[78px] sm:min-h-[104px] rounded-2xl bg-slate-50/50 border border-dashed border-slate-200/60"></div>');
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = makeDateKey(YEAR, m, day);
+        const entries = Array.isArray(state.days[key]) ? state.days[key] : [];
+
+        let meQty = 0;
+        let momQty = 0;
+        const flavorDots = [];
+
+        entries.forEach((e) => {
+          const q = Number(e.qty || 0);
+          const mg = calcCaffeine(e);
+          if (e.person === 'mom') {
+            momQty += q;
+            monthMomCans += q;
+          } else {
+            meQty += q;
+            monthMeCans += q;
+          }
+          if (state.scope === 'both' || state.scope === e.person) {
+            monthMg += mg;
+          }
+          const fl = getFlavor(e.flavorId);
+          if (!flavorDots.some((d) => d.id === fl.id)) {
+            flavorDots.push(fl);
+          }
+        });
+
+        const hasMe = meQty > 0;
+        const hasMom = momQty > 0;
+
+        cells.push(`
+          <button
+            type="button"
+            data-date="${key}"
+            class="day-cell text-left min-h-[78px] sm:min-h-[104px] rounded-2xl p-2 sm:p-2.5 border flex flex-col justify-between cursor-pointer ${
+              hasMe || hasMom
+                ? 'bg-white border-slate-300 shadow-sm'
+                : 'bg-white/75 border-slate-200/80'
+            }"
+          >
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs sm:text-sm font-bold text-slate-800">${day}</span>
+              <div class="flex items-center gap-1">
+                ${hasMe ? `<span class="w-2.5 h-2.5 rounded-full bg-[#0b192c]" title="Já: ${formatQty(meQty)}"></span>` : ''}
+                ${hasMom ? `<span class="w-2.5 h-2.5 rounded-full bg-rose-600" title="Máma: ${formatQty(momQty)}"></span>` : ''}
+              </div>
+            </div>
+
+            <div class="space-y-1 mt-1">
+              ${
+                hasMe
+                  ? `<div class="text-[10px] sm:text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-[#0b192c]/10 text-[#0b192c] truncate">Já: ${formatQty(meQty)} ks</div>`
+                  : ''
+              }
+              ${
+                hasMom
+                  ? `<div class="text-[10px] sm:text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-rose-600/10 text-rose-700 truncate">Máma: ${formatQty(momQty)} ks</div>`
+                  : ''
+              }
+              ${
+                !hasMe && !hasMom
+                  ? '<div class="text-[10px] text-slate-400 hidden sm:block">+ záznam</div>'
+                  : ''
+              }
+            </div>
+
+            ${
+              flavorDots.length > 0
+                ? `<div class="flex items-center gap-1 mt-1.5 flex-wrap">
+                    ${flavorDots.slice(0, 4).map((f) => `<span class="w-1.5 h-1.5 rounded-full" style="background:${f.color}"></span>`).join('')}
+                   </div>`
+                : '<div></div>'
+            }
+          </button>
+        `);
+      }
+
+      grid.innerHTML = cells.join('');
+
+      grid.querySelectorAll('.day-cell').forEach((btn) => {
+        btn.addEventListener('click', () => openDayModal(btn.dataset.date));
+      });
+
+      document.getElementById('monthSummaryText').textContent =
+        `Já: ${formatQty(monthMeCans)} ks · Máma: ${formatQty(monthMomCans)} ks · Kofein (filtr): ${monthMg.toLocaleString('cs-CZ')} mg`;
+    }
+
+    function openDayModal(dateKey) {
+      state.selectedDate = dateKey;
+      const [y, mStr, dStr] = dateKey.split('-');
+      const monthIdx = Number(mStr) - 1;
+      const dayNum = Number(dStr);
+
+      document.getElementById('modalDateTitle').textContent =
+        `${dayNum}. ${MONTHS_GENITIVE_CS[monthIdx]} ${y}`;
+
+      document.getElementById('customFlavorInput').value = '';
+      toggleCustomFlavorField();
+      renderModalContent();
+
+      const modal = document.getElementById('dayModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDayModal() {
+      const modal = document.getElementById('dayModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.selectedDate = null;
+    }
+
+    function renderModalContent() {
+      const key = state.selectedDate;
+      if (!key) return;
+      const entries = Array.isArray(state.days[key]) ? state.days[key] : [];
+
+      let meQty = 0;
+      let meMg = 0;
+      let momQty = 0;
+      let momMg = 0;
+
+      entries.forEach((e) => {
+        const q = Number(e.qty || 0);
+        const mg = calcCaffeine(e);
+        if (e.person === 'mom') {
+          momQty += q;
+          momMg += mg;
+        } else {
+          meQty += q;
+          meMg += mg;
+        }
+      });
+
+      document.getElementById('toggleMeHad').checked = meQty > 0;
+      document.getElementById('toggleMomHad').checked = momQty > 0;
+
+      document.getElementById('modalMeSummary').textContent = `${formatQty(meQty)} ks · ${meMg} mg`;
+      document.getElementById('modalMomSummary').textContent = `${formatQty(momQty)} ks · ${momMg} mg`;
+
+      const totalMg = meMg + momMg;
+      document.getElementById('modalDayTotalCaffeine').textContent = `Celkem: ${totalMg} mg`;
+
+      const warningEl = document.getElementById('modalEfsaWarning');
+      if (meMg > 400 || momMg > 400) {
+        warningEl.className = 'text-xs font-semibold text-rose-600';
+        warningEl.textContent = 'Upozornění: u některé osoby překročen orientační limit 400 mg/den.';
+      } else {
+        warningEl.className = 'text-xs text-slate-500';
+        warningEl.textContent = 'Orientační limit EFSA: 400 mg kofeinu / den.';
+      }
+
+      const listEl = document.getElementById('modalEntriesList');
+      if (entries.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-xl border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500">
+            Pro tento den zatím nejsou žádné plechovky.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = entries
+        .map((e) => {
+          const fl = getFlavor(e.flavorId);
+          const mg = calcCaffeine(e);
+          const personBadge =
+            e.person === 'mom'
+              ? '<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-xs font-bold">Máma</span>'
+              : '<span class="px-2 py-0.5 rounded-md bg-[#0b192c]/10 text-[#0b192c] text-xs font-bold">Já</span>';
+          return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${personBadge}
+                <span class="w-3 h-3 rounded-full shrink-0" style="background:${fl.color}"></span>
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-slate-900 truncate">
+                    ${formatQty(Number(e.qty))}× ${fl.name}
+                  </div>
+                  <div class="text-xs text-slate-500">${e.sizeMl || 250} ml · ${mg} mg kofeinu</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                data-entry-id="${e.id}"
+                class="delete-entry-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
+              >
+                Smazat
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+
+      listEl.querySelectorAll('.delete-entry-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.entryId;
+          state.days[key] = (state.days[key] || []).filter((item) => item.id !== id);
+          if (state.days[key].length === 0) delete state.days[key];
+          saveData();
+          renderModalContent();
+          renderCalendar();
+          renderDashboard();
+          showToast('Záznam odstraněn.');
+        });
+      });
+    }
+
+    function addEntry(person, flavorId, qty, sizeMl) {
+      const key = state.selectedDate;
+      if (!key) return;
+      if (!Array.isArray(state.days[key])) state.days[key] = [];
+
+      state.days[key].push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        person,
+        flavorId,
+        qty: Number(qty),
+        sizeMl: Number(sizeMl)
+      });
+
+      saveData();
+      renderModalContent();
+      renderCalendar();
+      renderDashboard();
+      showToast('Záznam přidán.');
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.scope-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.scope = btn.dataset.scope;
+          renderCalendar();
+          renderDashboard();
+        });
+      });
+
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        state.currentMonth = (state.currentMonth + 11) % 12;
+        renderCalendar();
+        renderDashboard();
+      });
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        state.currentMonth = (state.currentMonth + 1) % 12;
+        renderCalendar();
+        renderDashboard();
+      });
+      document.getElementById('btnQuickJan2027').addEventListener('click', () => {
+        state.currentMonth = 0;
+        renderCalendar();
+        renderDashboard();
+        openDayModal('2027-01-01');
+      });
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeDayModal);
+      document.getElementById('doneModalBtn').addEventListener('click', closeDayModal);
+      document.getElementById('dayModal').addEventListener('click', (e) => {
+        if (e.target.id === 'dayModal') closeDayModal();
+      });
+
+      document.getElementById('entryFlavor').addEventListener('change', toggleCustomFlavorField);
+
+      document.getElementById('toggleMeHad').addEventListener('change', (e) => {
+        const key = state.selectedDate;
+        if (!key) return;
+        const entries = Array.isArray(state.days[key]) ? state.days[key] : [];
+        const hasMe = entries.some((x) => x.person === 'me');
+        if (e.target.checked && !hasMe) {
+          addEntry('me', 'original', 1, 250);
+        } else if (!e.target.checked && hasMe) {
+          state.days[key] = entries.filter((x) => x.person !== 'me');
+          if (state.days[key].length === 0) delete state.days[key];
+          saveData();
+          renderModalContent();
+          renderCalendar();
+          renderDashboard();
+        }
+      });
+
+      document.getElementById('toggleMomHad').addEventListener('change', (e) => {
+        const key = state.selectedDate;
+        if (!key) return;
+        const entries = Array.isArray(state.days[key]) ? state.days[key] : [];
+        const hasMom = entries.some((x) => x.person === 'mom');
+        if (e.target.checked && !hasMom) {
+          addEntry('mom', 'original', 1, 250);
+        } else if (!e.target.checked && hasMom) {
+          state.days[key] = entries.filter((x) => x.person !== 'mom');
+          if (state.days[key].length === 0) delete state.days[key];
+          saveData();
+          renderModalContent();
+          renderCalendar();
+          renderDashboard();
+        }
+      });
+
+      document.getElementById('quickOneClickMe').addEventListener('click', () => {
+        addEntry('me', 'original', 1, 250);
+      });
+
+      document.getElementById('addEntryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const person = document.getElementById('entryPerson').value;
+        const selectedFlavor = document.getElementById('entryFlavor').value;
+        let flavorId = selectedFlavor;
+
+        if (selectedFlavor === '__other__') {
+          const customName = document.getElementById('customFlavorInput').value.trim();
+          if (!customName) {
+            showToast('Napiš název jiné příchuti.', 'error');
+            return;
+          }
+          const matched = FLAVORS.find((f) => f.name.toLowerCase() === customName.toLowerCase());
+          flavorId = matched ? matched.id : `custom:${customName}`;
+        }
+
+        const qty = document.getElementById('entryQty').value;
+        const sizeMl = document.getElementById('entrySize').value;
+        addEntry(person, flavorId, qty, sizeMl);
+
+        if (selectedFlavor === '__other__') {
+          document.getElementById('customFlavorInput').value = '';
+        }
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const payload = JSON.stringify(
+          { year: YEAR, exportedAt: new Date().toISOString(), days: state.days },
+          null,
+          2
+        );
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'redbull-denik-2027.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Záloha JSON byla stažena.', 'success');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (!parsed || typeof parsed.days !== 'object' || parsed.days === null) {
+              throw new Error('Neplatný formát JSON');
+            }
+            state.days = parsed.days;
+            saveData();
+            renderCalendar();
+            renderDashboard();
+            showToast('Data byla úspěšně importována.', 'success');
+          } catch (err) {
+            showToast('Import se nezdařil — zkontroluj JSON soubor.', 'error');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      const confirmModal = document.getElementById('confirmModal');
+      document.getElementById('btnReset2027').addEventListener('click', () => {
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state.days = {};
+        saveData();
+        renderCalendar();
+        renderDashboard();
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        showToast('Všechna data za rok 2027 byla smazána.', 'info');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initFlavorSelect();
+      toggleCustomFlavorField();
+      loadData();
+      bindEvents();
+      renderCalendar();
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
